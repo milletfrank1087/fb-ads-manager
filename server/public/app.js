@@ -358,7 +358,8 @@ function app() {
       this.discovering = false;
       if (data.posts) { this.posts = data.posts; this.trackedDraft = { ...Object.fromEntries(data.posts.map((p) => [p.id, !!p.tracked])), ...this.trackedDraft }; }
       if (!ok) return this.toast(data.ads?.message || data.page?.message || data.message || 'Refresh failed.', 'error');
-      this.toast(`Found ${data.ads?.count ?? 0} ad posts and ${data.page?.count ?? 0} Page posts`);
+      const autoMsg = data.ads?.autoTracked ? ` (${data.ads.autoTracked} newly auto-tracked)` : '';
+      this.toast(`Found ${data.ads?.count ?? 0} ad posts${autoMsg} and ${data.page?.count ?? 0} Page posts`);
     },
 
     async addPost() {

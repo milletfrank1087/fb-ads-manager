@@ -71,7 +71,7 @@ app.post('/api/kill-switch', (req, res) => {
 app.get('/api/posts', (_req, res) => res.json({ ok: true, posts: store.listPosts() }));
 
 app.post('/api/posts/refresh', ah(async (_req, res) => {
-  const r = await discover();
+  const r = await discover({ force: true });
   res.status(r.ok ? 200 : 502).json({ ...r, posts: store.listPosts() });
 }));
 

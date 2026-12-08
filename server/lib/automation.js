@@ -5,7 +5,7 @@ import { log } from './logger.js';
 import { safety } from './safety.js';
 import { COMMENT_FIELDS, normalizeComments, hide, remove } from './comments.js';
 import { analyzerEnabled, analyzePost, analyzeBatch, analyzeComment, COMMENT_CATEGORIES } from './analyzer.js';
-import { discover } from './posts.js';
+import { discover, discoverAdPosts } from './posts.js';
 
 // ---------- settings & policy ----------
 
@@ -235,11 +235,10 @@ export async function runNow(trigger = 'manual', { postIds = null, includeBacklo
     const t0 = Date.now();
     const runId = store.startRun(trigger, settings.dryRun);
     const stats = { meta_calls: 0, deleted: 0, hidden: 0, failed: 0, skipped: 0, errors: [] };
-    let posts = store.listTrackedPosts();
-    if (!posts.length && !postIds) {
-      await discover().catch((err) => log.warn('automod.discover.failed', { error: String(err) }));
-      posts = store.listTrackedPosts();
+    if (!postIds && !safety.isKillSwitchActive()) {
+      await discoverAdPosts({ force: false }).catch((err) => log.warn('automod.discover.failed', { error: String(err) }));
     }
+    let posts = store.listTrackedPosts();
     if (postIds) posts = posts.filter((p) => postIds.includes(p.id));
     try {
       if (safety.isKillSwitchActive()) throw new Error('Kill switch is on.');
@@ -303,12 +302,8 @@ export function schedulerState() {
 export function startScheduler() {
   const orphans = store.failOrphanRuns();
   if (orphans) log.warn('automod.orphan_runs', { count: orphans });
-  if (!store.listTrackedPosts().length) {
-    discover()
-      .then(() => { schedule(); })
-      .catch((err) => { log.warn('automod.boot_discover.failed', { error: String(err) }); schedule(); });
-  } else {
-    schedule();
-  }
+  discover({ force: false })
+    .then(() => { schedule(); })
+    .catch((err) => { log.warn('automod.boot_discover.failed', { error: String(err) }); schedule(); });
   log.info('automod.scheduler.start', schedulerState());
 }

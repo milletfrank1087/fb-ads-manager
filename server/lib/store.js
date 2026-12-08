@@ -135,7 +135,12 @@ CREATE TABLE IF NOT EXISTS endpoint_cooldowns (
   reason TEXT,
   consecutive_errors INTEGER NOT NULL DEFAULT 0
 );
+CREATE INDEX IF NOT EXISTS idx_endpoint_cooldowns_keep ON endpoint_cooldowns(endpoint);
 `);
+
+const postCols = new Set(db.prepare('PRAGMA table_info(posts)').all().map((c) => c.name));
+if (!postCols.has('is_gfm')) db.exec('ALTER TABLE posts ADD COLUMN is_gfm INTEGER NOT NULL DEFAULT 0');
+if (!postCols.has('untracked_by_human')) db.exec('ALTER TABLE posts ADD COLUMN untracked_by_human INTEGER NOT NULL DEFAULT 0');
 
 log.info('store.init', { path: DB_PATH });
 
@@ -157,8 +162,8 @@ function setSetting(key, value) {
 // ---------- posts ----------
 
 const upsertPostStmt = db.prepare(`
-INSERT INTO posts (id, source, message, permalink_url, picture_url, created_time, ad_names, campaign_names, ad_status)
-VALUES (@id, @source, @message, @permalink_url, @picture_url, @created_time, @ad_names, @campaign_names, @ad_status)
+INSERT INTO posts (id, source, message, permalink_url, picture_url, created_time, ad_names, campaign_names, ad_status, is_gfm)
+VALUES (@id, @source, @message, @permalink_url, @picture_url, @created_time, @ad_names, @campaign_names, @ad_status, @is_gfm)
 ON CONFLICT(id) DO UPDATE SET
   source = CASE WHEN excluded.source = 'ad' THEN 'ad' WHEN posts.source = 'manual' THEN excluded.source ELSE posts.source END,
   message = COALESCE(excluded.message, posts.message),
@@ -167,7 +172,8 @@ ON CONFLICT(id) DO UPDATE SET
   created_time = COALESCE(excluded.created_time, posts.created_time),
   ad_names = COALESCE(excluded.ad_names, posts.ad_names),
   campaign_names = COALESCE(excluded.campaign_names, posts.campaign_names),
-  ad_status = COALESCE(excluded.ad_status, posts.ad_status)
+  ad_status = COALESCE(excluded.ad_status, posts.ad_status),
+  is_gfm = CASE WHEN excluded.source = 'ad' THEN excluded.is_gfm ELSE posts.is_gfm END
 `);
 
 function upsertPost(p) {
@@ -181,6 +187,7 @@ function upsertPost(p) {
     ad_names: p.ad_names ?? null,
     campaign_names: p.campaign_names ?? null,
     ad_status: p.ad_status ?? null,
+    is_gfm: p.is_gfm ? 1 : 0,
   });
 }
 
@@ -211,10 +218,10 @@ const setTrackedTx = db.transaction((ids) => {
   let removed = 0;
   for (const p of current) {
     if (want.has(p.id) && !p.tracked) {
-      db.prepare('UPDATE posts SET tracked = 1, tracked_at = ? WHERE id = ?').run(now(), p.id);
+      db.prepare('UPDATE posts SET tracked = 1, tracked_at = ?, untracked_by_human = 0 WHERE id = ?').run(now(), p.id);
       added += 1;
     } else if (!want.has(p.id) && p.tracked) {
-      db.prepare('UPDATE posts SET tracked = 0 WHERE id = ?').run(p.id);
+      db.prepare('UPDATE posts SET tracked = 0, untracked_by_human = 1 WHERE id = ?').run(p.id);
       removed += 1;
     }
   }
