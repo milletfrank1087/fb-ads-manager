@@ -10,10 +10,12 @@ import { discover, discoverAdPosts } from './posts.js';
 // ---------- settings & policy ----------
 
 const HARMFUL = ['hate', 'harassment', 'threat', 'spam', 'scam_accusation', 'ai_accusation', 'fake_accusation'];
+// Accusations of scam/fake/AI kill ad CTR and trigger user reports when left live even if the LLM hedges with "review".
+const AUTO_DELETE_NO_REVIEW = new Set(['scam_accusation', 'ai_accusation', 'fake_accusation']);
 
-// Defaults reproduce the previous behaviour: delete when the AI recommends "delete" at severity >= 4.
+// Defaults: delete harmful categories at severity >= 4; scam/ai/fake accusations auto-delete at severity >= 4 even if AI outputs "review".
 export const DEFAULT_POLICY = Object.fromEntries(COMMENT_CATEGORIES.map((c) => [c, HARMFUL.includes(c)
-  ? { action: 'delete', minSeverity: 4, requireAiDelete: true }
+  ? { action: 'delete', minSeverity: 4, requireAiDelete: !AUTO_DELETE_NO_REVIEW.has(c) }
   : { action: 'off', minSeverity: 4, requireAiDelete: true }]));
 
 export const DEFAULT_SETTINGS = {

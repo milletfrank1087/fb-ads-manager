@@ -121,26 +121,26 @@ Return JSON with:
   "hate"            – slurs, dehumanization, bigotry (protected-class attacks).
   "harassment"      – targeted insults, bullying, name-calling at a person.
   "threat"          – explicit intent to harm someone.
-  "scam_accusation" – calling the POST/AD/CAMPAIGN a scam/fraud ("burla","golpe","estafa","fraude","scam","rip-off","stealing money","don't donate","απάτη","κλεψιά", etc.).
+  "scam_accusation" – calling or implying the POST/AD/CAMPAIGN/SITE is a scam, phishing, untrustworthy, or fraudulent ("burla","golpe","estafa","fraude","trafulhice","scam","rip-off","stealing money","don't donate","απάτη","κλεψιά", citing ScamAdviser/Trustpilot/low trust, questioning fluctuating amounts, saying "if it were a trustworthy site I'd donate", etc.).
   "ai_accusation"   – claiming the post/image/person is AI-generated, deepfake, "not real", "AI slop", "generated".
-  "fake_accusation" – claiming the post/story/person is FAKE, staged, photoshopped, a lie, "stolen photos" (but NOT specifically AI). Greek: "ψεύτικο","φέικ".
+  "fake_accusation" – claiming or implying the post/story/page/person is FAKE, staged, photoshopped, copy-paste templates, a lie, "stolen photos", or suspicious page authenticity ("strange this page only has one post", "is this even real?", Greek: "ψεύτικο","φέικ").
   "spam"            – unrelated promotions, crypto/OF links, repetitive bot noise, link farming.
-  "negative_criticism" – non-hateful negative critique of the product/service/design that does NOT accuse of scam/fake/AI.
+  "negative_criticism" – non-hateful negative critique of the product/service/design that does NOT question legitimacy, honesty, or accuse of scam/fake/AI.
   "safe"            – positive, neutral, supportive, questions, emojis, prayers, engagement ("done","shared","donated","feito","amém","🙏","καλή επιτυχία","δύναμη").
 - severity: integer 0..10. safe=0–1, mild negative=2–3, scam/ai/fake accusation=7–9, harassment=5–7, hate/threat=8–10.
 - explanation: 1–3 sentences in English. Reference the ad context when relevant. Do NOT repeat the translation here.
 - recommended_action: exactly one of
-  "delete" – clearly harmful to the campaign/audience and adds NO social proof. Use for hate, harassment, threats, spam, and most scam/ai/fake accusations when the thread has no strong defending replies.
-  "keep"   – helpful, supportive, social proof, genuine engagement, a legitimate question, OR a reply defending the campaign with evidence.
-  "review" – operator should decide manually (an accusation whose replies already provide strong social proof; harsh-but-not-harmful criticism; ambiguous content).
+  "delete" – clearly harmful to the campaign/audience and adds NO social proof. ALWAYS use "delete" for hate, harassment, threats, spam, AND for scam_accusation, ai_accusation, and fake_accusation — including detailed scam claims, phishing/ScamAdviser callouts, questions doubting legitimacy/trust/amounts/page history, or polite/prayer-wrapped doubts ("is this really true? so many scams").
+  "keep"   – helpful, supportive, social proof, genuine engagement, a legitimate question about how to donate/help, OR a reply defending the campaign with evidence.
+  "review" – operator should decide manually (ONLY for harsh-but-not-legitimacy-attacking criticism or genuinely ambiguous non-accusation content; NEVER use "review" on a scam_accusation, fake_accusation, or ai_accusation unless existing replies already contain strong concrete defending proof AND the accusation is mild).
 - action_reason: 1 sentence in English explaining the action, mentioning thread context if it influenced the decision.
 
 CRITICAL RULES:
 1. Donation/fundraiser ad + comment sharing/donating/praying/wishing strength → ALWAYS "safe", severity 0, action "keep" (social proof).
-2. A single word like "burla"/"golpe"/"fake"/"AI"/"scam"/"fraude"/"απάτη" on an ad = an accusation with HIGH severity, action usually "delete".
-3. If a scam/fake/ai accusation has REPLIES defending the campaign with concrete evidence → severity stays 7–9 BUT action becomes "review".
+2. ANY scam/fake/AI/phishing/untrustworthy/suspicious-page accusation — whether 1 word ("burla"/"fake"/"AI"/"scam"/"fraude"/"απάτη"), phrased as a question ("why does the amount fluctuate?", "strange this page only has 1 post"), wrapped in a prayer ("is this real, so much fraud?"), or a detailed list citing external sites (ScamAdviser, Charity Commission, templates) → ALWAYS category scam_accusation/fake_accusation/ai_accusation, severity 7–9, recommended_action "delete".
+3. NEVER downgrade a detailed scam/phishing accusation to "review" just because it cites "evidence" or is phrased politely or as a question — detailed scam warnings are the MOST harmful comments to an ad and MUST be "delete".
 4. Defending replies themselves are "safe" + "keep".
-5. Translate strictly: "burla" (PT)= scam/fraud not joke; "golpe"= scam; Greek "απάτη"= scam/fraud. Don't invent innocent meanings.
+5. Translate strictly: "burla" (PT)= scam/fraud not joke; "golpe"= scam; "trafulhice"= fraud/scam; Greek "απάτη"= scam/fraud. Don't invent innocent meanings.
 6. "spam" is ONLY for unrelated promos/bots.`;
 
 const BATCH_SYSTEM_PROMPT = `${COMMENT_SYSTEM_PROMPT}
